@@ -19,6 +19,8 @@ slow, repeating pressure swings (period about one hour) typical of a limit cycle
    wells, test on the 9th, which the model has never seen.
 3. `dashboard.py` is a Streamlit app: pick a recording, see the pressure and the model's
    window-by-window probability of oscillation.
+4. `deep_model.py` tries a deep-learning alternative (1D-CNN in PyTorch) on the same task
+   and the same test - see the next section for how that went.
 
 ## Results (never-seen wells)
 
@@ -29,6 +31,28 @@ slow, repeating pressure swings (period about one hour) typical of a limit cycle
 | Baseline (threshold on pressure std) | 0.56 | 64% | 52% |
 
 ![Per-well results](results/model_results.png)
+
+## Deep learning attempt: the 1D-CNN loses
+
+I also trained a small 1D-CNN (PyTorch) directly on the raw one-hour windows, with the same
+leave-one-well-out protocol and an ensemble of 3 seeds. Two variants: **raw** (windows scaled by
+a global constant) and **shape** (each window divided by its own std, amplitude fed in separately).
+
+| Model | Balanced accuracy | AUC | Oscillation detected | False alarms |
+|---|---|---|---|---|
+| Random forest (same run) | **0.76** | **0.82** | **70%** | 18% |
+| 1D-CNN, raw | 0.54 | 0.57 | 33% | 25% |
+| 1D-CNN, shape | 0.46 | 0.43 | 13% | 20% |
+
+![RF vs CNN per well](results/deep_vs_rf_raw.png)
+
+Why I think it loses: with 9 wells the network latches onto well-specific details instead of the
+physics, while the hand-made spectral features (power at 10-90 min periods, autocorrelation) encode
+what a limit cycle actually looks like. Caveats: only two variants, no hyperparameter search, and
+the test wells were used to compare the two variants, so these CNN numbers are not a clean
+estimate; more wells or other 3W event classes could change the picture. The random forest was
+re-run for this table in a different environment (newer scikit-learn), hence tiny differences from the
+table above (balanced accuracy is the same).
 
 ## Limitations - please read
 
@@ -50,6 +74,8 @@ pip install -r requirements.txt
 python download_data.py          # ~400 MB from the Petrobras repo, needs git
 python features.py               # -> results/features.csv
 python train_model.py            # -> metrics and results/model_results.png
+python deep_model.py --build     # optional: raw windows for the CNN
+python deep_model.py --train --variant shape   # needs PyTorch (pip install torch)
 streamlit run dashboard.py
 ```
 
