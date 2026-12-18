@@ -1,0 +1,4 @@
+model,balanced_acc,auc,recall,false_alarm
+RandomForest,0.761,0.814,0.685,0.163
+Logistic,0.721,0.791,0.7,0.257
+Baseline,0.56,,0.639,0.519
