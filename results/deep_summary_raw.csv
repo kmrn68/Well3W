@@ -1,0 +1,3 @@
+,balanced_acc,auc,recall,false_alarm
+"CNN (PyTorch, 3 seeds)",0.537,0.573,0.327,0.253
+Random forest,0.761,0.823,0.703,0.182
